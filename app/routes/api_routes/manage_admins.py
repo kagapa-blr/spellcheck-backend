@@ -277,6 +277,10 @@ def delete_user(
         logger.warning(f"Delete failed: user '{username}' not found")
         raise HTTPException(status_code=404, detail="User not found")
 
+    if user.username == default_admin_username:
+        logger.warning("Delete failed: default user '%s' cannot be deleted", username)
+        raise HTTPException(status_code=403, detail="Default user can't be deleted")
+
     try:
         db.delete(user)
         db.commit()
